@@ -1,1 +1,333 @@
 
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GLOBAL CHALLENGE ARENA</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080d1d;color:#f4f6ff;font-family:Arial,sans-serif;min-height:100vh}
+header{position:sticky;top:0;z-index:10;background:#0b1228;padding:14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #29385e;gap:8px}
+.brand{font-weight:900;font-size:16px}.brand span{color:#a78bfa}
+select,input,button{font:inherit;color:white;background:#182443;border:1px solid #35466e;border-radius:10px;padding:11px}
+button{cursor:pointer;font-weight:bold}
+button:disabled{opacity:.45;cursor:not-allowed}
+main{max-width:1000px;margin:auto;padding:15px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.card{background:#111a32;border:1px solid #29385e;border-radius:16px;padding:17px;margin-bottom:14px;min-width:0}
+h1{font-size:clamp(26px,5vw,42px);margin:13px 0}
+h2{font-size:20px;margin:0 0 13px}
+.muted,.small{color:#aab6d4;line-height:1.6}
+.pill{display:inline-block;background:#38276a;color:#d8ccff;padding:6px 10px;border-radius:20px;font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:15px 0}
+.stat{background:#182443;padding:12px;border-radius:10px;min-width:0}
+.stat b{display:block;font-size:23px;margin-top:6px;overflow-wrap:anywhere}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.actions>*{flex:1}
+.primary{background:#6941c6;border:0}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:15px 0}
+.answer{text-align:start;min-height:52px}
+.correct{background:#14533e;border-color:#22c55e}
+.wrong{background:#5b2430;border-color:#ef4444}
+.bar{height:9px;background:#29385e;border-radius:10px;margin:15px 0;overflow:hidden}
+.bar span{display:block;height:100%;width:0;background:#8b5cf6;transition:.3s}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 0;border-bottom:1px solid #29385e}
+.status{color:#86efac;min-height:22px;margin-top:9px;font-size:13px;line-height:1.5}
+.err{color:#fca5a5}
+#playerName{min-width:100px}
+#floatingBoard{position:fixed;right:16px;bottom:18px;width:58px;height:58px;border-radius:50%;background:#6941c6;border:2px solid #a78bfa;font-size:24px;z-index:20;box-shadow:0 5px 20px #0009}
+#boardModal{display:none;position:fixed;inset:0;background:#000b;z-index:30;align-items:center;justify-content:center;padding:15px}
+.modal{background:#111a32;border:1px solid #53658f;border-radius:18px;padding:20px;width:100%;max-width:480px;max-height:80vh;overflow:auto}
+.modalHead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.close{background:#5b2430}
+footer{text-align:center;color:#8290b3;font-size:12px;padding:20px}
+@media(max-width:680px){
+ .grid{grid-template-columns:1fr}
+ .answers{grid-template-columns:1fr}
+ header{padding:10px}
+ .brand{font-size:13px}
+ main{padding:10px}
+ .card{padding:14px}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="brand">🌍 GLOBAL <span>CHALLENGE ARENA</span></div>
+ <select id="language" aria-label="Language">
+  <option value="en">English</option>
+  <option value="ar">العربية</option>
+  <option value="fr">Français</option>
+  <option value="es">Español</option>
+ </select>
+</header>
+
+<main>
+<div class="grid">
+
+<section class="card">
+ <span class="pill" data-i="global">GLOBAL COMPETITION</span>
+ <h1 data-i="welcome">Think fast. Play worldwide.</h1>
+ <p class="muted" data-i="intro">Answer questions, earn coins and climb the leaderboard.</p>
+
+ <div class="stats">
+  <div class="stat"><span data-i="coins">Coins</span><b id="coins">0</b></div>
+  <div class="stat"><span data-i="rank">Rank</span><b id="rank">—</b></div>
+  <div class="stat"><span data-i="correct">Correct</span><b id="correct">0</b></div>
+ </div>
+
+ <div class="actions">
+  <input id="playerName" maxlength="18" placeholder="Player name">
+  <select id="country">
+   <option value="🌍 Global">🌍 Global</option>
+   <option value="Algeria 🇩🇿">Algeria 🇩🇿</option>
+   <option value="Morocco 🇲🇦">Morocco 🇲🇦</option>
+   <option value="Egypt 🇪🇬">Egypt 🇪🇬</option>
+   <option value="Tunisia 🇹🇳">Tunisia 🇹🇳</option>
+   <option value="United States 🇺🇸">United States 🇺🇸</option>
+   <option value="France 🇫🇷">France 🇫🇷</option>
+   <option value="United Kingdom 🇬🇧">United Kingdom 🇬🇧</option>
+   <option value="Other 🌍">Other 🌍</option>
+  </select>
+  <button class="primary" id="save" data-i="save">Save profile</button>
+ </div>
+ <div class="status" id="profileStatus"></div>
+</section>
+
+<section class="card">
+ <h2 data-i="how">How to play</h2>
+ <p class="muted" data-i="howText">Choose a level. Earn 10 coins for every correct answer.</p>
+ <div class="actions">
+  <button class="primary" data-level="easy" data-i="easy">Easy</button>
+  <button data-level="medium" data-i="medium">Medium</button>
+  <button data-level="hard" data-i="hard">Hard</button>
+ </div>
+ <p class="small" id="levelLabel">Easy · 10 coins per correct answer</p>
+</section>
+
+</div>
+
+<div class="grid">
+<section class="card">
+ <h2 data-i="quiz">Challenge question</h2>
+ <span class="pill" id="number">—</span>
+ <p id="question" data-i="choose">Choose a level to start.</p>
+ <div class="answers" id="answers"></div>
+ <div class="bar"><span id="progress"></span></div>
+ <div class="actions">
+  <button class="primary" id="next" disabled data-i="next">Next question</button>
+  <button id="hint" data-i="hint">Hint · 100</button>
+ </div>
+ <div class="status" id="gameStatus"></div>
+</section>
+
+<section class="card">
+ <h2 data-i="leaderboard">Leaderboard</h2>
+ <p class="small" data-i="boardNote">Local scores on this device. Global ranking requires a shared database.</p>
+ <div id="board"></div>
+</section>
+</div>
+
+<div class="grid">
+<section class="card">
+ <h2 data-i="store">Coin store</h2>
+ <div class="row">
+  <span data-i="hintItem">Reveal a hint</span>
+  <button data-buy="hint">100 🪙</button>
+ </div>
+ <div class="row">
+  <span data-i="lifeItem">Extra life</span>
+  <button data-buy="life">300 🪙</button>
+ </div>
+ <div class="row">
+  <span data-i="boxItem">Mystery box</span>
+  <button data-buy="box">500 🪙</button>
+ </div>
+ <div class="status" id="storeStatus"></div>
+</section>
+
+<section class="card">
+ <h2 data-i="account">Player account</h2>
+ <p class="muted" id="account"></p>
+ <p class="small" data-i="privacy">Scores are saved on this device. A shared database is needed for global online ranking.</p>
+ <button id="reset" data-i="reset">Reset game</button>
+</section>
+</div>
+
+<footer>GLOBAL CHALLENGE ARENA · Virtual coins have no cash value.</footer>
+</main>
+
+<button id="floatingBoard" title="Leaderboard">🏆</button>
+
+<div id="boardModal">
+ <div class="modal">
+  <div class="modalHead">
+   <h2 data-i="leaderboard">Leaderboard</h2>
+   <button class="close" id="closeBoard">✕</button>
+  </div>
+  <p class="small" data-i="boardNote">Local scores on this device.</p>
+  <div id="fullBoard"></div>
+ </div>
+</div>
+
+<script>
+(()=>{
+"use strict";
+
+const $=id=>document.getElementById(id);
+
+const words={
+en:{
+global:"GLOBAL COMPETITION",welcome:"Think fast. Play worldwide.",
+intro:"Answer questions, earn coins and climb the leaderboard.",
+coins:"Coins",rank:"Local rank",correct:"Correct",save:"Save profile",
+how:"How to play",howText:"Choose a level. Earn 10 coins for every correct answer. Buy hints, extra lives and mystery boxes.",
+easy:"Easy",medium:"Medium",hard:"Hard",quiz:"Challenge question",
+choose:"Choose a level to start.",next:"Next question",hint:"Hint · 100",
+leaderboard:"Leaderboard",boardNote:"Local scores on this device. Global ranking requires a shared database.",
+store:"Coin store",hintItem:"Reveal a hint",lifeItem:"Extra life",
+boxItem:"Mystery box",account:"Player account",
+privacy:"Scores are saved on this device. A shared database is needed for global online ranking.",
+reset:"Reset game",saved:"Profile saved.",name:"Enter a player name.",
+correctMsg:"Correct! +10 coins",wrongMsg:"Wrong answer. Try again.",
+done:"Level completed!",need:"Not enough coins.",
+noQuestion:"Start a level first.",hintMsg:"Hint",
+hintUsed:"Hint already used.",lifeMsg:"Extra life ready. It protects you from one wrong answer.",
+lifeUsed:"Extra life used! You can try again.",boxWon:"You won ",
+empty:"No scores yet. Play now!",resetDone:"Game reset.",
+levelLabel:"{level} · 10 coins per correct answer",
+remaining:"Questions remaining: ",already:"Answer the current question first.",
+player:"Player"
+},
+ar:{
+global:"منافسة عالمية",welcome:"فكّر بسرعة. نافس العالم.",
+intro:"أجب عن الأسئلة واجمع النقاط واصعد في الترتيب.",
+coins:"النقاط",rank:"الترتيب المحلي",correct:"إجابات صحيحة",
+save:"حفظ الملف",how:"طريقة اللعب",
+howText:"اختر مستوى واربح 10 نقاط لكل إجابة صحيحة. اشترِ التلميحات والحياة والصناديق.",
+easy:"سهل",medium:"متوسط",hard:"صعب",quiz:"سؤال التحدي",
+choose:"اختر مستوى للبدء.",next:"السؤال التالي",hint:"تلميح · 100",
+leaderboard:"ترتيب اللاعبين",
+boardNote:"النتائج محفوظة على هذا الجهاز. الترتيب العالمي يحتاج قاعدة بيانات مشتركة.",
+store:"متجر النقاط",hintItem:"كشف تلميح",lifeItem:"حياة إضافية",
+boxItem:"صندوق المفاجآت",account:"حساب اللاعب",
+privacy:"النقاط محفوظة على هذا الجهاز. الترتيب العالمي يحتاج قاعدة بيانات مشتركة.",
+reset:"إعادة ضبط اللعبة",saved:"تم حفظ الملف.",name:"أدخل اسم اللاعب.",
+correctMsg:"إجابة صحيحة! +10 نقاط",wrongMsg:"إجابة خاطئة. حاول مجدداً.",
+done:"أنهيت المستوى!",need:"نقاطك غير كافية.",
+noQuestion:"ابدأ مستوى أولاً.",hintMsg:"التلميح",
+hintUsed:"لقد استخدمت التلميح بالفعل.",
+lifeMsg:"الحياة الإضافية جاهزة وستحميك من إجابة خاطئة.",
+lifeUsed:"استُخدمت الحياة الإضافية! يمكنك المحاولة مجدداً.",
+boxWon:"ربحت ",empty:"لا توجد نتائج بعد. ابدأ اللعب!",
+resetDone:"تمت إعادة ضبط اللعبة.",
+levelLabel:"{level} · 10 نقاط لكل إجابة صحيحة",
+remaining:"الأسئلة المتبقية: ",already:"أجب عن السؤال الحالي أولاً.",
+player:"لاعب"
+},
+fr:{
+global:"COMPÉTITION MONDIALE",welcome:"Réfléchis vite. Joue dans le monde entier.",
+intro:"Réponds, gagne des pièces et grimpe au classement.",
+coins:"Pièces",rank:"Rang local",correct:"Bonnes réponses",
+save:"Enregistrer",how:"Comment jouer",
+howText:"Choisis un niveau. Gagne 10 pièces par bonne réponse.",
+easy:"Facile",medium:"Moyen",hard:"Difficile",
+quiz:"Question défi",choose:"Choisis un niveau.",next:"Question suivante",
+hint:"Indice · 100",leaderboard:"Classement",
+boardNote:"Scores locaux sur cet appareil. Un classement mondial nécessite une base de données.",
+store:"Boutique",hintItem:"Révéler un indice",lifeItem:"Vie supplémentaire",
+boxItem:"Boîte mystère",account:"Compte joueur",
+privacy:"Les scores sont enregistrés sur cet appareil uniquement.",
+reset:"Réinitialiser",saved:"Profil enregistré.",name:"Saisis un nom.",
+correctMsg:"Correct ! +10 pièces",wrongMsg:"Mauvaise réponse. Réessaie.",
+done:"Niveau terminé !",need:"Pas assez de pièces.",
+noQuestion:"Commence un niveau.",hintMsg:"Indice",
+hintUsed:"Indice déjà utilisé.",lifeMsg:"Vie supplémentaire prête.",
+lifeUsed:"Vie utilisée ! Tu peux réessayer.",boxWon:"Tu as gagné ",
+empty:"Aucun score. Joue !",resetDone:"Jeu réinitialisé.",
+levelLabel:"{level} · 10 pièces par bonne réponse",
+remaining:"Questions restantes : ",already:"Réponds d'abord à la question.",
+player:"Joueur"
+},
+es:{
+global:"COMPETICIÓN MUNDIAL",welcome:"Piensa rápido. Juega en todo el mundo.",
+intro:"Responde, gana monedas y sube en la clasificación.",
+coins:"Monedas",rank:"Puesto local",correct:"Correctas",
+save:"Guardar perfil",how:"Cómo jugar",
+howText:"Elige un nivel. Gana 10 monedas por cada acierto.",
+easy:"Fácil",medium:"Medio",hard:"Difícil",
+quiz:"Pregunta desafío",choose:"Elige un nivel.",next:"Siguiente pregunta",
+hint:"Pista · 100",leaderboard:"Clasificación",
+boardNote:"Puntuaciones locales en este dispositivo. La clasificación mundial necesita una base de datos.",
+store:"Tienda",hintItem:"Revelar pista",lifeItem:"Vida extra",
+boxItem:"Caja sorpresa",account:"Cuenta del jugador",
+privacy:"Las puntuaciones se guardan solo en este dispositivo.",
+reset:"Reiniciar juego",saved:"Perfil guardado.",name:"Escribe un nombre.",
+correctMsg:"¡Correcto! +10 monedas",wrongMsg:"Respuesta incorrecta. Inténtalo de nuevo.",
+done:"¡Nivel completado!",need:"No tienes suficientes monedas.",
+noQuestion:"Empieza un nivel.",hintMsg:"Pista",
+hintUsed:"Ya usaste la pista.",lifeMsg:"Vida extra lista.",
+lifeUsed:"¡Vida utilizada! Puedes intentarlo otra vez.",
+boxWon:"Ganaste ",empty:"Aún no hay puntuaciones.",
+resetDone:"Juego reiniciado.",
+levelLabel:"{level} · 10 monedas por acierto",
+remaining:"Preguntas restantes: ",already:"Responde primero a la pregunta.",
+player:"Jugador"
+}
+};
+
+const bank={
+easy:[
+{q:["Which planet is known as the Red Planet?","ما الكوكب المعروف بالكوكب الأحمر؟","Quelle planète est surnommée la planète rouge ?","¿Qué planeta se conoce como el planeta rojo?"],a:[["Venus","Mars","Jupiter","Mercury"],["الزهرة","المريخ","المشتري","عطارد"],["Vénus","Mars","Jupiter","Mercure"],["Venus","Marte","Júpiter","Mercurio"]],c:1,h:["Fourth from the Sun.","الرابع من الشمس.","La quatrième planète du Soleil.","El cuarto desde el Sol."]},
+{q:["How many days are in a week?","كم يوماً في الأسبوع؟","Combien de jours dans une semaine ?","¿Cuántos días tiene una semana?"],a:[["5","6","7","8"],["5","6","7","8"],["5","6","7","8"],["5","6","7","8"]],c:2,h:["It has one more day than six.","يحتوي على يوم أكثر من ستة.","Un de plus que six.","Uno más que seis."]},
+{q:["What is the largest ocean?","ما أكبر محيط في العالم؟","Quel est le plus grand océan ?","¿Cuál es el océano más grande?"],a:[["Atlantic","Indian","Arctic","Pacific"],["الأطلسي","الهندي","المتجمد الشمالي","الهادئ"],["Atlantique","Indien","Arctique","Pacifique"],["Atlántico","Índico","Ártico","Pacífico"]],c:3,h:["Between Asia and the Americas.","بين آسيا والأمريكيتين.","Entre l'Asie et les Amériques.","Entre Asia y América."]},
+{q:["Which animal is known as the king of the jungle?","أي حيوان يُعرف بملك الغابة؟","Quel animal est appelé le roi de la jungle ?","¿Qué animal es conocido como el rey de la selva?"],a:[["Tiger","Lion","Elephant","Wolf"],["النمر","الأسد","الفيل","الذئب"],["Tigre","Lion","Éléphant","Loup"],["Tigre","León","Elefante","Lobo"]],c:1,h:["It has a mane.","يمتلك لِبْدة.","Il possède une crinière.","Tiene melena."]},
+{q:["What is H2O commonly called?","بماذا يُعرف H2O؟","Comment appelle-t-on H2O ?","¿Cómo se conoce H2O?"],a:[["Salt","Oxygen","Water","Hydrogen"],["الملح","الأكسجين","الماء","الهيدروجين"],["Sel","Oxygène","Eau","Hydrogène"],["Sal","Oxígeno","Agua","Hidrógeno"]],c:2,h:["You drink it every day.","نشربه كل يوم.","On en boit chaque jour.","Lo bebes cada día."]}
+],
+medium:[
+{q:["Which gas do plants absorb?","أي غاز تمتصه النباتات؟","Quel gaz les plantes absorbent-elles ?","¿Qué gas absorben las plantas?"],a:[["Oxygen","Carbon dioxide","Nitrogen","Helium"],["الأكسجين","ثاني أكسيد الكربون","النيتروجين","الهيليوم"],["Oxygène","Dioxyde de carbone","Azote","Hélium"],["Oxígeno","Dióxido de carbono","Nitrógeno","Helio"]],c:1,h:["Humans release it when breathing out.","يخرجه الإنسان عند الزفير.","Les humains l'expirent.","Los humanos lo exhalan."]},
+{q:["What is the capital of Japan?","ما عاصمة اليابان؟","Quelle est la capitale du Japon ?","¿Cuál es la capital de Japón?"],a:[["Kyoto","Osaka","Tokyo","Nagoya"],["كيوتو","أوساكا","طوكيو","ناغويا"],["Kyoto","Osaka","Tokyo","Nagoya"],["Kioto","Osaka","Tokio","Nagoya"]],c:2,h:["A huge metropolitan area.","من أكبر المناطق الحضرية.","Une immense métropole.","Una gran metrópoli."]},
+{q:["How many sides does a hexagon have?","كم ضلعاً للشكل السداسي؟","Combien de côtés a un hexagone ?","¿Cuántos lados tiene un hexágono?"],a:[["5","6","7","8"],["5","6","7","8"],["5","6","7","8"],["5","6","7","8"]],c:1,h:["Hexa means six.","هيكسا تعني ستة.","Hexa signifie six.","Hexa significa seis."]},
+{q:["Who painted the Mona Lisa?","من رسم الموناليزا؟","Qui a peint la Joconde ?","¿Quién pintó la Mona Lisa?"],a:[["Van Gogh","Picasso","Leonardo da Vinci","Monet"],["فان غوخ","بيكاسو","ليوناردو دافنشي","مونيه"],["Van Gogh","Picasso","Léonard de Vinci","Monet"],["Van Gogh","Picasso","Leonardo da Vinci","Monet"]],c:2,h:["An Italian Renaissance artist.","فنان إيطالي من عصر النهضة.","Artiste italien de la Renaissance.","Artista italiano del Renacimiento."]},
+{q:["Which is the smallest prime number?","ما أصغر عدد أولي؟","Quel est le plus petit nombre premier ?","¿Cuál es el menor número primo?"],a:[["1","2","3","0"],["1","2","3","0"],["1","2","3","0"],["1","2","3","0"]],c:1,h:["The only even prime number.","العدد الأولي الزوجي الوحيد.","Le seul nombre premier pair.","El único número primo par."]}
+],
+hard:[
+{q:["Which scientist formulated the uncertainty principle?","من وضع مبدأ عدم اليقين؟","Qui a formulé le principe d'incertitude ?","¿Quién formuló el principio de incertidumbre?"],a:[["Einstein","Heisenberg","Newton","Bohr"],["أينشتاين","هايزنبرغ","نيوتن","بور"],["Einstein","Heisenberg","Newton","Bohr"],["Einstein","Heisenberg","Newton","Bohr"]],c:1,h:["His first name was Werner.","اسمه الأول فيرنر.","Son prénom était Werner.","Su nombre era Werner."]},
+{q:["What is the SI unit of electric capacitance?","ما وحدة السعة الكهربائية؟","Quelle est l'unité SI de capacité électrique ?","¿Cuál es la unidad SI de capacitancia?"],a:[["Ohm","Tesla","Farad","Weber"],["أوم","تسلا","فاراد","ويبر"],["Ohm","Tesla","Farad","Weber"],["Ohm","Tesla","Faradio","Weber"]],c:2,h:["Named after Michael Faraday.","سميت نسبة إلى مايكل فاراداي.","Nommée d'après Michael Faraday.","Nombrada por Michael Faraday."]},
+{q:["Which civilization developed cuneiform writing?","أي حضارة طورت الكتابة المسمارية؟","Quelle civilisation a développé l'écriture cunéiforme ?","¿Qué civilización desarrolló la escritura cuneiforme?"],a:[["Romans","Sumerians","Aztecs","Phoenicians"],["الرومان","السومريون","الأزتيك","الفينيقيون"],["Romains","Sumériens","Aztèques","Phéniciens"],["Romanos","Sumerios","Aztecas","Fenicios"]],c:1,h:["They lived in Mesopotamia.","عاشوا في بلاد الرافدين.","Ils vivaient en Mésopotamie.","Vivían en Mesopotamia."]},
+{q:["Which atmospheric layer contains most ozone?","في أي طبقة توجد معظم طبقة الأوزون؟","Quelle couche contient la majeure partie de l'ozone ?","¿Qué capa contiene la mayor parte del ozono?"],a:[["Troposphere","Stratosphere","Mesosphere","Thermosphere"],["التروبوسفير","الستراتوسفير","الميزوسفير","الثرموسفير"],["Troposphère","Stratosphère","Mésosphère","Thermosphère"],["Troposfera","Estratosfera","Mesosfera","Termosfera"]],c:1,h:["It is above the troposphere.","تقع فوق التروبوسفير.","Au-dessus de la troposphère.","Está sobre la troposfera."]},
+{q:["What is the boundary around a black hole called?","ما اسم الحد المحيط بالثقب الأسود؟","Comment s'appelle la limite d'un trou noir ?","¿Cómo se llama el límite de un agujero negro?"],a:[["Event horizon","Photon sphere","Singularity","Accretion disk"],["أفق الحدث","كرة الفوتونات","التفرد","قرص التراكم"],["Horizon des événements","Sphère de photons","Singularité","Disque d'accrétion"],["Horizonte de sucesos","Esfera de fotones","Singularidad","Disco de acreción"]],c:0,h:["The point of no return.","نقطة اللاعودة.","Le point de non-retour.","El punto sin retorno."]}
+]
+};
+
+let lang="en",li=0;
+let player={name:"Player",country:"🌍 Global",coins:0,correct:0};
+let level="",questions=[],idx=0,answered=false,hintUsed=false,life=false;
+
+function t(key){return words[lang][key]||words.en[key]||key}
+function msg(id,message,error=false){
+ $(id).textContent=message;
+ $(id).className="status"+(error?" err":"");
+}
+function safeRead(key,fallback){
+ try{
+  const v=JSON.parse(localStorage.getItem(key));
+  return v===null?fallback:v;
+ }catch(e){return fallback}
+}
+function saveData(){
+ try{
+  localStorage.setItem("gca_global_player",JSON.stringify(player));
+ }catch(e){}
+}
+function getScores(){
+ const scores=safeRead("gca_global_scores",[]);
+ return Array.isArray(scores)?scores:[];
+}
+function saveScore(){
+ let scores=getScores();
+ scores=scores.filter(x=>x.name!==player.name);
+ scores.push({
